@@ -1,0 +1,300 @@
+
+<section class="table-page">
+
+    <div class="page-heading">
+        <div>
+            <span class="section-eyebrow">SATURN / GESTIÓN DE CASOS</span>
+            <h1>Tabla de casos</h1>
+            <p>Consulta, administra y genera las notas de tus casos registrados.</p>
+        </div>
+
+        <button type="button" class="btn-export" id="downloadExcel">
+            <i class="bi bi-file-earmark-excel"></i>
+            Exportar Excel
+        </button>
+    </div>
+
+    <!-- RESUMEN -->
+    <section class="stats-grid">
+        <article class="stat-card">
+            <span class="stat-icon"><i class="bi bi-folder2-open"></i></span>
+            <div>
+                <p>Total de casos</p>
+                <strong id="totalCases">0</strong>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-icon retained"><i class="bi bi-check-circle"></i></span>
+            <div>
+                <p>Retenidos</p>
+                <strong id="retainedCases">0</strong>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-icon canceled"><i class="bi bi-x-circle"></i></span>
+            <div>
+                <p>Cancelados</p>
+                <strong id="canceledCases">0</strong>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-icon pending"><i class="bi bi-clock-history"></i></span>
+            <div>
+                <p>Sin clasificar</p>
+                <strong id="pendingCases">0</strong>
+            </div>
+        </article>
+    </section>
+
+    <!-- TABLA -->
+    <section class="table-card">
+
+        <div class="table-toolbar">
+            <div>
+                <h2>Registros</h2>
+                <p>Todos los casos almacenados en SATURN.</p>
+            </div>
+
+            <div class="table-filters">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input
+                        type="search"
+                        id="searchCases"
+                        placeholder="Buscar por ID, cliente o línea..."
+                    >
+                </div>
+
+                <select id="filterStatus" aria-label="Filtrar por estado">
+                    <option value="">Todos los estados</option>
+                    <option value="retenido">Retenido</option>
+                    <option value="cancelado">Cancelado</option>
+                    <option value="mal-transferido">Mal transferido</option>
+                    <option value="pending">Sin clasificar</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="cases-table">
+                <thead>
+                    <tr>
+                        <th>ID Caso</th>
+                        <th>Cliente / Línea</th>
+                        <th>Plan actual</th>
+                        <th>Estado</th>
+                        <th>Herramientas</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tableResults"></tbody>
+            </table>
+        </div>
+
+        <div class="empty-state" id="emptyState" hidden>
+            <i class="bi bi-inbox"></i>
+            <h3>No hay casos para mostrar</h3>
+            <p>Registra un caso desde la pestaña Inicio o modifica los filtros.</p>
+        </div>
+
+        <div class="table-footer">
+            <span id="resultsCount">0 registros</span>
+
+            <button type="button" class="btn-delete-all" id="deleteAllCases">
+                <i class="bi bi-trash3"></i>
+                Eliminar todos
+            </button>
+        </div>
+
+    </section>
+
+    <div id="tableMessage" class="table-message" role="status"></div>
+
+</section>
+
+
+<!-- =========================================
+     MODAL RETENIDO
+========================================= -->
+
+<div class="modal fade" id="retModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content saturn-modal">
+
+            <div class="modal-header">
+                <div>
+                    <span class="modal-eyebrow">GENERADOR DE NOTAS</span>
+                    <h5 class="modal-title">Caso retenido</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-case-info" id="retCaseInfo"></div>
+
+                <label for="retDate" class="modal-label">Fecha de activación</label>
+                <input type="date" id="retDate" class="form-control saturn-input">
+
+                <label for="retPlan" class="modal-label mt-3">Nuevo plan</label>
+                <select id="retPlan" class="form-select saturn-input">
+                    <option value="">Selecciona un plan</option>
+                </select>
+
+                <div id="retBenefit" class="plan-description" hidden></div>
+
+                <label for="retNote" class="modal-label mt-3">Texto de la nota</label>
+                <textarea id="retNote" class="form-control saturn-input note-area" rows="10"></textarea>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-copy" id="copyRetNote">
+                    <i class="bi bi-clipboard"></i> Copiar nota
+                </button>
+                <button type="button" class="btn-modal-close" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- =========================================
+     MODAL CANCELADO
+========================================= -->
+
+<div class="modal fade" id="canModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content saturn-modal">
+
+            <div class="modal-header">
+                <div>
+                    <span class="modal-eyebrow">GENERADOR DE NOTAS</span>
+                    <h5 class="modal-title">Caso cancelado</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-case-info" id="canCaseInfo"></div>
+
+                <label for="canDate" class="modal-label">Fecha de desconexión</label>
+                <input type="date" id="canDate" class="form-control saturn-input">
+
+                <label for="canNote" class="modal-label mt-3">Texto de la nota</label>
+                <textarea id="canNote" class="form-control saturn-input note-area" rows="9"></textarea>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-copy" id="copyCanNote">
+                    <i class="bi bi-clipboard"></i> Copiar nota
+                </button>
+                <button type="button" class="btn-modal-close" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- =========================================
+     MODAL SUSPENDIDO
+========================================= -->
+
+<div class="modal fade" id="susModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content saturn-modal">
+
+            <div class="modal-header">
+                <div>
+                    <span class="modal-eyebrow">GENERADOR DE NOTAS</span>
+                    <h5 class="modal-title">Caso suspendido</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-case-info" id="susCaseInfo"></div>
+
+                <label for="susDate" class="modal-label">Fecha de desconexión</label>
+                <input type="date" id="susDate" class="form-control saturn-input">
+
+                <label for="susNote" class="modal-label mt-3">Texto de la nota</label>
+                <textarea id="susNote" class="form-control saturn-input note-area" rows="9"></textarea>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-copy" id="copySusNote">
+                    <i class="bi bi-clipboard"></i> Copiar nota
+                </button>
+                <button type="button" class="btn-modal-close" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- =========================================
+     MODAL PRORRATEO
+========================================= -->
+
+<div class="modal fade" id="proModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content saturn-modal">
+
+            <div class="modal-header">
+                <div>
+                    <span class="modal-eyebrow">HERRAMIENTA DE CÁLCULO</span>
+                    <h5 class="modal-title">Calculadora de prorrateo</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-case-info" id="proCaseInfo"></div>
+
+                <div class="proration-grid">
+                    <div>
+                        <label for="proCurrentPlan" class="modal-label">Plan actual ($)</label>
+                        <input type="number" id="proCurrentPlan" class="form-control saturn-input" min="0">
+                    </div>
+
+                    <div>
+                        <label for="proNewPlan" class="modal-label">Nuevo plan ($)</label>
+                        <input type="number" id="proNewPlan" class="form-control saturn-input" min="0" value="59900">
+                    </div>
+                </div>
+
+                <label for="proCycleDate" class="modal-label mt-3">Fecha de inicio del ciclo</label>
+                <input type="date" id="proCycleDate" class="form-control saturn-input">
+
+                <button type="button" class="btn-calculate mt-3" id="calculateProration">
+                    <i class="bi bi-calculator"></i> Calcular prorrateo
+                </button>
+
+                <div class="proration-result" id="prorationResult">
+                    <i class="bi bi-info-circle"></i>
+                    Ingresa los datos para calcular el valor aproximado.
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-close" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<!-- SATURN -->
+<link rel="stylesheet" href="/css/main.css">
+<link rel="stylesheet" href="/css/table.css">
+<script src="/js/table.js"></script>

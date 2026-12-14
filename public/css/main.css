@@ -1,0 +1,365 @@
+:root {
+    --bg-main: #101C2C;
+    --bg-panel: #192B40;
+    --bg-secondary: #35465A;
+
+    --color-primary: #55CDBB;
+    --color-text: #E9DDC5;
+    --color-muted: #A8B5C2;
+
+    --border-color: rgba(85, 205, 187, 0.18);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--bg-main);
+    color: var(--color-text);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.main-header {
+    height: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 35px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+}
+
+.brand-logo {
+    width: 280px;
+    height: auto;
+    object-fit: contain;
+    display: block;
+}
+
+.main-navigation {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 16px;
+    color: var(--color-muted);
+    text-decoration: none;
+    border-radius: 9px;
+    transition: 0.25s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--color-primary);
+    background: rgba(85, 205, 187, 0.10);
+}
+
+.theme-toggle {
+    background: transparent;
+    color: var(--color-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 10px 13px;
+    cursor: pointer;
+    font-size: 19px;
+}
+
+
+/* =====================================
+   SATURN - DARK THEME
+===================================== */
+
+:root,
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg-main: #101C2C;
+    --bg-panel: #192B40;
+    --bg-secondary: #35465A;
+
+    --color-primary: #55CDBB;
+    --color-text: #E9DDC5;
+    --color-muted: #A8B5C2;
+
+    --border-color: rgba(85, 205, 187, 0.18);
+    --shadow-color: rgba(0, 0, 0, 0.25);
+
+    /* Compatibility variables for SATURN components */
+    --text-primary: var(--color-text);
+    --text-muted: var(--color-muted);
+    --accent: var(--color-primary);
+    --panel: var(--bg-panel);
+    --secondary: var(--bg-secondary);
+    --input-bg: #101C2C;
+}
+
+/* =====================================
+   SATURN - LIGHT THEME
+===================================== */
+
+[data-theme="light"] {
+    color-scheme: light;
+
+    --bg-main: #F5F1E8;
+    --bg-panel: #E9E2D5;
+    --bg-secondary: #D8E5E1;
+
+    --color-primary: #4C9F95;
+    --color-text: #344B58;
+    --color-muted: #75858B;
+
+    --border-color: rgba(76, 159, 149, 0.25);
+    --shadow-color: rgba(52, 75, 88, 0.10);
+
+    --text-primary: var(--color-text);
+    --text-muted: var(--color-muted);
+    --accent: var(--color-primary);
+    --panel: var(--bg-panel);
+    --secondary: var(--bg-secondary);
+    --input-bg: #F5F1E8;
+}
+
+/* =====================================
+   GLOBAL STYLES
+===================================== */
+
+body {
+    background-color: var(--bg-main);
+    color: var(--color-text);
+    transition:
+        background-color 0.35s ease,
+        color 0.35s ease;
+}
+
+.main-header {
+    background-color: var(--bg-panel);
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.35s ease;
+}
+
+.nav-link {
+    color: var(--color-muted);
+    transition: all 0.25s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--color-primary);
+    background-color: var(--bg-secondary);
+}
+
+.theme-toggle {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+
+    background: var(--bg-secondary);
+    color: var(--color-primary);
+
+    font-size: 19px;
+    cursor: pointer;
+
+    transition: all 0.3s ease;
+}
+
+.theme-toggle:hover {
+    transform: rotate(15deg) scale(1.08);
+    box-shadow: 0 0 15px var(--border-color);
+}
+
+/* Smooth theme transitions */
+.main-header,
+main,
+section,
+.card,
+.nav-link,
+.theme-toggle {
+    transition:
+        background-color 0.35s ease,
+        color 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+}
+
+
+/* =====================================
+   SATURN SIDEBAR
+===================================== */
+
+.sidebar-trigger {
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.brand-logo {
+    width: 220px;
+    height: auto;
+    object-fit: contain;
+}
+
+/* Sidebar panel */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 340px;
+    max-width: 88vw;
+    height: 100vh;
+
+    background: var(--bg-panel);
+    color: var(--color-text);
+
+    border-right: 1px solid var(--border-color);
+
+    padding: 25px 20px;
+    z-index: 1001;
+
+    overflow-y: auto;
+
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+}
+
+.sidebar.active {
+    transform: translateX(0);
+}
+
+/* Header */
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h3 {
+    font-size: 19px;
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.sidebar-close {
+    background: var(--bg-secondary);
+    border: none;
+    color: var(--color-text);
+
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+
+    cursor: pointer;
+}
+
+/* Groups */
+
+.sidebar-group {
+    margin-top: 25px;
+}
+
+.sidebar-group h4 {
+    color: var(--color-primary);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 800;
+
+    margin-bottom: 12px;
+    padding-left: 10px;
+}
+
+/* Links */
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px 10px;
+    margin-bottom: 5px;
+
+    color: var(--color-text);
+    text-decoration: none;
+
+    font-size: 14px;
+    border-radius: 9px;
+
+    transition: all 0.2s ease;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    color: var(--color-primary);
+    background: var(--bg-secondary);
+    transform: translateX(4px);
+}
+
+/* Overlay */
+
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(3px);
+
+    opacity: 0;
+    visibility: hidden;
+
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+
+.sidebar-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Footer */
+
+.sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    margin-top: 35px;
+    padding-top: 20px;
+
+    border-top: 1px solid var(--border-color);
+    color: var(--color-primary);
+    font-weight: bold;
+}
+
+.sidebar-footer small {
+    color: var(--color-muted);
+    font-weight: normal;
+}
+
+/* Prevent background scrolling */
+
+body.sidebar-open {
+    overflow: hidden;
+}

@@ -1,0 +1,51 @@
+
+<section class="mobile-page">
+
+    <div class="mobile-heading">
+        <div>
+            <span class="section-eyebrow">CATÁLOGO COMERCIAL</span>
+            <h1>Planes móvil</h1>
+            <p>Consulta, personaliza y comparte los planes disponibles.</p>
+        </div>
+
+    </div>
+
+    <div class="mobile-toolbar">
+        <div class="mobile-search">
+            <i class="bi bi-search"></i>
+            <input
+                type="search"
+                id="mobileSearch"
+                placeholder="Buscar por precio, nombre o beneficio..."
+                autocomplete="off"
+            >
+            <button id="clearMobileSearch" type="button" title="Limpiar búsqueda">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <button class="mobile-favorites-filter" id="showMobileFavorites" type="button">
+            <i class="bi bi-star"></i>
+            Ver favoritas
+        </button>
+    </div>
+
+    <div class="mobile-results-info">
+        <span id="mobileResultsText">Mostrando 23 planes</span>
+        <span id="mobileViewLabel">Todos los planes</span>
+    </div>
+
+    <div class="mobile-grid" id="mobileCards"></div>
+
+    <div class="mobile-empty" id="mobileEmpty" hidden>
+        <i class="bi bi-search"></i>
+        <h3>No encontramos resultados</h3>
+        <p>Prueba con otro precio o término de búsqueda.</p>
+    </div>
+
+    <div class="mobile-toast" id="mobileToast" role="status"></div>
+
+</section>
+
+<link rel="stylesheet" href="/css/mobile.css">
+<script src="/js/mobile.js" defer></script>

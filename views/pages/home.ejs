@@ -1,0 +1,92 @@
+
+<section class="home-page">
+
+    <div class="page-heading">
+        <div>
+            <span class="section-eyebrow">SATURN / GESTIÓN DE CASOS</span>
+            <h1>Inicio</h1>
+            <p>Transforma y registra tus casos de manera rápida y sencilla.</p>
+        </div>
+    </div>
+
+    <section class="form-card">
+
+        <div class="card-heading">
+            <div class="card-icon">
+                <i class="bi bi-file-earmark-text"></i>
+            </div>
+
+            <div>
+                <h2>Transformar caso</h2>
+                <p>Pega la información del caso para procesarla.</p>
+            </div>
+        </div>
+
+        <form id="textoForm">
+
+            <div class="form-group">
+                <label for="texto">Información del caso</label>
+
+                <textarea
+                    id="texto"
+                    name="texto"
+                    placeholder="Pega aquí el contenido del caso..."
+                    required
+                    rows="10"
+                ></textarea>
+
+                <small>
+                    SATURN identificará automáticamente el número de caso,
+                    la cuenta móvil y el nombre del cliente.
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="planInput">Valor del plan actual</label>
+
+                <div class="input-wrapper">
+                    <span class="input-prefix">$</span>
+
+                    <input
+                        type="number"
+                        id="planInput"
+                        name="planInput"
+                        placeholder="Ej. 59900"
+                        min="0"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div id="formMessage" class="form-message" role="status"></div>
+
+            <div class="form-actions">
+
+                <button type="reset" class="btn-secondary" id="clearForm">
+                    <i class="bi bi-eraser"></i>
+                    Limpiar
+                </button>
+
+                <button type="submit" class="btn-primary" id="transformButton">
+                    <i class="bi bi-arrow-repeat"></i>
+                    Transformar
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <div class="home-info">
+        <i class="bi bi-info-circle"></i>
+        <p>
+            Los casos procesados correctamente se guardarán automáticamente
+            y estarán disponibles en la pestaña <strong>Tabla</strong>.
+        </p>
+    </div>
+
+</section>
+
+<link rel="stylesheet" href="/css/home.css">
+<script src="/js/home.js"></script>
