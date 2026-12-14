@@ -1,0 +1,62 @@
+
+<section class="home-plans-page">
+
+    <div class="home-plans-heading">
+        <div>
+            <span class="section-eyebrow">CATÁLOGO COMERCIAL</span>
+            <h1>Planes hogar</h1>
+            <p>Consulta, personaliza y comparte las ofertas de servicios para el hogar.</p>
+        </div>
+    </div>
+
+    <div class="home-plans-toolbar">
+
+        <div class="home-plans-search">
+            <i class="bi bi-search"></i>
+
+            <input
+                type="search"
+                id="homePlansSearch"
+                placeholder="Buscar por código, nombre, tipología o beneficio..."
+                autocomplete="off"
+            >
+
+            <button
+                id="clearHomePlansSearch"
+                type="button"
+                title="Limpiar búsqueda"
+            >
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <button
+            class="home-plans-favorites-filter"
+            id="showHomePlansFavorites"
+            type="button"
+        >
+            <i class="bi bi-star"></i>
+            Ver favoritas
+        </button>
+
+    </div>
+
+    <div class="home-plans-results-info">
+        <span id="homePlansResultsText">Cargando planes...</span>
+        <span id="homePlansViewLabel">Todos los planes</span>
+    </div>
+
+    <div class="home-plans-grid" id="homePlansCards"></div>
+
+    <div class="home-plans-empty" id="homePlansEmpty" hidden>
+        <i class="bi bi-search"></i>
+        <h3>No encontramos resultados</h3>
+        <p>Prueba con otro código, nombre o término de búsqueda.</p>
+    </div>
+
+    <div class="home-plans-toast" id="homePlansToast" role="status"></div>
+
+</section>
+
+<link rel="stylesheet" href="/css/home-plans.css">
+<script src="/js/home-plans.js" defer></script>

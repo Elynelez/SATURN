@@ -6,6 +6,8 @@ const fs = require('fs');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+
+
 // ========================================
 // MOBILE PLANS DATA
 // ========================================
@@ -17,7 +19,9 @@ const MOBILE_PLANS_FILE = path.join(
 );
 
 function readMobilePlans() {
-    return JSON.parse(fs.readFileSync(MOBILE_PLANS_FILE, 'utf8'));
+    return JSON.parse(
+        fs.readFileSync(MOBILE_PLANS_FILE, 'utf8')
+    );
 }
 
 function writeMobilePlans(plans) {
@@ -31,6 +35,35 @@ function writeMobilePlans(plans) {
 
     fs.renameSync(temporaryFile, MOBILE_PLANS_FILE);
 }
+
+// ========================================
+// HOME PLANS DATA
+// ========================================
+
+const HOME_PLANS_FILE = path.join(
+    __dirname,
+    'data',
+    'home-plans.json'
+);
+
+function readHomePlans() {
+    return JSON.parse(
+        fs.readFileSync(HOME_PLANS_FILE, 'utf8')
+    );
+}
+
+function writeHomePlans(plans) {
+    const temporaryFile = `${HOME_PLANS_FILE}.tmp`;
+
+    fs.writeFileSync(
+        temporaryFile,
+        JSON.stringify(plans, null, 4),
+        'utf8'
+    );
+
+    fs.renameSync(temporaryFile, HOME_PLANS_FILE);
+}
+
 
 // ========================================
 // MIDDLEWARE
@@ -72,6 +105,14 @@ app.get('/mobile', (req, res) => {
     res.render('index', {
         title: 'SATURN | Planes móvil',
         page: 'pages/mobile'
+    });
+});
+
+
+app.get('/home', (req, res) => {
+    res.render('index', {
+        title: 'SATURN | Planes hogar',
+        page: 'pages/home-plans'
     });
 });
 
@@ -185,6 +226,64 @@ app.delete('/api/mobile-plans/:id', (req, res) => {
         res.status(500).json({ error: 'No se pudo eliminar el plan.' });
     }
 });
+
+
+ // ========================================
+ // HOME PLANS API
+ // ========================================
+
+// Get all home plans
+app.get('/api/home-plans', (req, res) => {
+    try {
+        const plans = readHomePlans();
+        res.json(plans);
+    } catch (error) {
+        console.error('Error reading home plans:', error);
+        res.status(500).json({
+            error: 'No se pudieron cargar los planes hogar.'
+        });
+    }
+});
+
+// Update a home plan
+app.put('/api/home-plans/:id', (req, res) => {
+    try {
+        const plans = readHomePlans();
+
+        const plan = plans.find(
+            item => item.id === req.params.id
+        );
+
+        if (!plan) {
+            return res.status(404).json({
+                error: 'Plan no encontrado.'
+            });
+        }
+
+        const { guion } = req.body;
+
+        if (typeof guion !== 'string' || !guion.trim()) {
+            return res.status(400).json({
+                error: 'La descripción no puede estar vacía.'
+            });
+        }
+
+        plan.guion = guion.trim();
+
+        writeHomePlans(plans);
+
+        res.json(plan);
+
+    } catch (error) {
+        console.error('Error updating home plan:', error);
+
+        res.status(500).json({
+            error: 'No se pudo actualizar el plan hogar.'
+        });
+    }
+});
+
+
 // ========================================
 // SERVER
 // ========================================
