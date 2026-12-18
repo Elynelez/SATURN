@@ -19,7 +19,8 @@ document.addEventListener("DOMContentLoaded", () => {
         ret: new bootstrap.Modal(document.getElementById("retModal")),
         can: new bootstrap.Modal(document.getElementById("canModal")),
         sus: new bootstrap.Modal(document.getElementById("susModal")),
-        pro: new bootstrap.Modal(document.getElementById("proModal"))
+        pro: new bootstrap.Modal(document.getElementById("proModal")),
+        cycle: new bootstrap.Modal(document.getElementById("cycleModal"))
     };
 
     // =========================================
@@ -288,7 +289,9 @@ Número de radicado: ${item.id}
                 ["ret", "RET", "Retenido"],
                 ["can", "CAN", "Cancelado"],
                 ["sus", "SUS", "Suspendido"],
-                ["pro", "PRO", "Prorrateo"]
+                ["pro", "PRO", "Prorrateo"],
+                ["cycle", "CIC", "Cambio de ciclo"],
+                ["delete", "", "Eliminar registro"]
             ];
 
             actions.forEach(([action, label, title]) => {
@@ -299,7 +302,12 @@ Número de radicado: ${item.id}
                 button.dataset.action = action;
                 button.dataset.caseId = item.id;
                 button.title = title;
-                button.textContent = label;
+                if (action === "delete") {
+                    button.innerHTML = '<i class="bi bi-trash3"></i>';
+                    button.setAttribute("aria-label", "Eliminar registro");
+                } else {
+                    button.textContent = label;
+                }
 
                 actionsCell.appendChild(button);
             });
@@ -407,6 +415,27 @@ Número de radicado: ${item.id}
         modals.pro.show();
     }
 
+    function openCycleModal(item) {
+        currentCaseId = item.id;
+
+        document.getElementById("cycleCaseInfo").textContent =
+            `Caso #${item.id} · ${item.cliente || item.phone}`;
+
+        document.getElementById("cycleCurrent").value = "";
+        document.getElementById("cyclePrice").value =
+            parseMoney(item.currentRate) || "";
+
+        document.getElementById("cyclePaymentDay").value = "";
+
+        const result = document.getElementById("cycleResult");
+
+        result.className = "proration-result";
+        result.innerHTML =
+            '<i class="bi bi-info-circle"></i> Ingresa los datos para calcular el cambio de ciclo.';
+
+        modals.cycle.show();
+    }
+
     // =========================================
     // ACTION BUTTONS
     // =========================================
@@ -438,6 +467,38 @@ Número de radicado: ${item.id}
             case "pro":
                 openProModal(item);
                 break;
+
+            case "cycle":
+                openCycleModal(item);
+                break;
+
+            case "delete": {
+                const confirmed = confirm(
+                    `¿Estás seguro de eliminar el caso #${item.id}?\n\nEsta acción no se puede deshacer.`
+                );
+
+                if (!confirmed) return;
+
+                const previousCases = cases;
+
+                cases = cases.filter(
+                    entry => String(entry.id) !== String(item.id)
+                );
+
+                if (!saveCases()) {
+                    cases = previousCases;
+                    return;
+                }
+
+                renderTable();
+
+                showMessage(
+                    `El caso #${item.id} fue eliminado correctamente.`,
+                    "success"
+                );
+
+                break;
+            }
         }
     });
 
@@ -573,83 +634,109 @@ Número de radicado: ${item.id}
     // PRORATION CALCULATOR
     // =========================================
 
-    function parseLocalDate(value) {
-        if (!value) return null;
-
-        const [year, month, day] = value.split("-").map(Number);
-
-        return new Date(Date.UTC(year, month - 1, day));
-    }
-
     function calculateProration() {
-        const currentPlan = Number(document.getElementById("proCurrentPlan").value);
-        const newPlan = Number(document.getElementById("proNewPlan").value);
-        const cycleStart = parseLocalDate(document.getElementById("proCycleDate").value);
+        const currentPlan = parseMoney(
+            document.getElementById("proCurrentPlan").value
+        );
+
+        const newPlan = parseMoney(
+            document.getElementById("proNewPlan").value
+        );
+
+        const cutoffDay = Number(
+            document.getElementById("proCycleDate").value
+        );
+
         const result = document.getElementById("prorationResult");
 
-        if (!Number.isFinite(currentPlan) || currentPlan <= 0 ||
-            !Number.isFinite(newPlan) || newPlan <= 0 || !cycleStart) {
-            result.textContent = "Completa todos los campos con valores válidos.";
+        if (
+            currentPlan <= 0 ||
+            newPlan <= 0 ||
+            !Number.isInteger(cutoffDay) ||
+            cutoffDay < 1 ||
+            cutoffDay > 27
+        ) {
+            result.textContent =
+                "Ingresa planes válidos y un día de corte entre 1 y 27.";
+
             result.className = "proration-result error";
             return;
         }
 
+        // Current date
         const today = new Date();
-        const changeDate = new Date(Date.UTC(
-            today.getFullYear(),
-            today.getMonth(),
-            today.getDate()
-        ));
 
-        if (changeDate < cycleStart) {
-            result.textContent = "La fecha de inicio del ciclo no puede ser posterior a hoy.";
-            result.className = "proration-result error";
-            return;
-        }
+        const year = today.getFullYear();
+        const month = today.getMonth();
+        const day = today.getDate();
 
-        const cycleEnd = new Date(Date.UTC(
-            cycleStart.getUTCFullYear(),
-            cycleStart.getUTCMonth() + 1,
+        // Determine the current billing cycle end
+        const cutoffMonth = day <= cutoffDay
+            ? month
+            : month + 1;
+
+        const cycleEnd = new Date(
+            year,
+            cutoffMonth,
+            cutoffDay
+        );
+
+        // Billing cycle starts the day after
+        // the previous cutoff
+        const cycleStart = new Date(
+            cycleEnd.getFullYear(),
+            cycleEnd.getMonth() - 1,
+            cutoffDay + 1
+        );
+
+        // Number of days in the starting month
+        const daysInMonth = new Date(
+            cycleStart.getFullYear(),
+            cycleStart.getMonth() + 1,
             0
-        ));
+        ).getDate();
 
-        if (changeDate > cycleEnd) {
-            result.textContent = "La fecha de inicio no corresponde al ciclo mensual actual.";
-            result.className = "proration-result error";
-            return;
-        }
-
+        // Remaining billing days, including today
         const millisecondsPerDay = 86400000;
 
-        const totalDays =
-            Math.round((cycleEnd - cycleStart) / millisecondsPerDay) + 1;
+        const remainingDays = Math.round(
+            (cycleEnd - new Date(year, month, day)) /
+            millisecondsPerDay
+        ) + 1;
 
-        const currentDays =
-            Math.round((changeDate - cycleStart) / millisecondsPerDay);
+        // Calculate prorated amounts
+        const currentCredit =
+            (currentPlan / daysInMonth) * remainingDays * -1;
 
-        const newDays = totalDays - currentDays;
+        const newCharge =
+            (newPlan / daysInMonth) * remainingDays;
 
-        const dailyCurrent = currentPlan / totalDays;
-        const dailyNew = newPlan / totalDays;
+        const proration = currentCredit + newCharge;
 
-        const realCycleCost =
-            (dailyCurrent * currentDays) + (dailyNew * newDays);
-
-        const proration = realCycleCost - currentPlan;
         const nextInvoice = newPlan + proration;
 
+        // Format dates
+        const dateOptions = {
+            day: "2-digit",
+            month: "long",
+            year: "numeric"
+        };
+
+        // Display results
         result.className = "proration-result success";
         result.replaceChildren();
 
         const details = [
-            ["Inicio del ciclo", cycleStart.toLocaleDateString("es-CO", { timeZone: "UTC" })],
-            ["Fin del ciclo", cycleEnd.toLocaleDateString("es-CO", { timeZone: "UTC" })],
-            ["Fecha del cambio", changeDate.toLocaleDateString("es-CO", { timeZone: "UTC" })],
-            ["Días totales", totalDays],
-            ["Días con plan actual", currentDays],
-            ["Días con nuevo plan", newDays],
-            ["Prorrateo", formatMoney(Math.round(proration))],
-            ["Siguiente factura aproximada", formatMoney(Math.round(nextInvoice))]
+            ["Fecha actual", today.toLocaleDateString("es-CO", dateOptions)],
+            ["Día de corte", cutoffDay],
+            ["Inicio del ciclo", cycleStart.toLocaleDateString("es-CO", dateOptions)],
+            ["Fin del ciclo", cycleEnd.toLocaleDateString("es-CO", dateOptions)],
+            ["Días del ciclo (base)", daysInMonth],
+            ["Días restantes", remainingDays],
+            ["Crédito del plan anterior", formatMoney(currentCredit)],
+            ["Cargo proporcional del nuevo plan", formatMoney(newCharge)],
+            ["Prorrateo", formatMoney(proration)],
+            ["Siguiente factura aproximada", formatMoney(nextInvoice)]
         ];
 
         details.forEach(([label, value]) => {
@@ -669,6 +756,171 @@ Número de radicado: ${item.id}
 
     document.getElementById("calculateProration")
         .addEventListener("click", calculateProration);
+
+
+
+    // =========================================
+    // CYCLE CHANGE CALCULATOR
+    // =========================================
+
+    // Current cycle -> Billing zone
+    const CYCLE_ZONES = {
+        Oriente: [2, 4, 8, 11, 14, 17, 18, 20, 22, 24, 26],
+        Occidente: [3, 5, 7, 10, 15, 19, 25, 28],
+        Costa: [12, 16, 27]
+    };
+
+    // Payment day -> Recommended cycle
+    const CYCLE_EQUIVALENCES = {
+        Oriente: [
+            18, 18, 20, 20, 22, 22, 24, 24,
+            26, 26, 2, 2, 2, 2, 2, 2,
+            4, 4, 8, 8, 8, 8, 11, 11,
+            11, 14, 14, 14, 17, 17, 17
+        ],
+
+        Occidente: [
+            19, 19, 19, 25, 25, 25, 25, 25,
+            25, 28, 28, 28, 3, 3, 3, 3,
+            3, 5, 5, 7, 7, 10, 10, 10,
+            15, 15, 15, 15, 15, 15, 19
+        ],
+
+        Costa: [
+            27, 27, 27, 27, 27, 27, 27, 27,
+            27, 27, 27, 12, 12, 12, 12, 12,
+            12, 12, 12, 12, 12, 12, 12, 12,
+            12, 12, 16, 16, 16, 16, 27
+        ]
+    };
+
+    function calculateCycleChange() {
+
+        const currentCycle = Number(
+            document.getElementById("cycleCurrent").value
+        );
+
+        const planPrice = parseMoney(
+            document.getElementById("cyclePrice").value
+        );
+
+        const paymentDay = Number(
+            document.getElementById("cyclePaymentDay").value
+        );
+
+        const result = document.getElementById("cycleResult");
+
+        // Validate input
+        if (
+            !Number.isInteger(currentCycle) ||
+            !Number.isInteger(paymentDay) ||
+            currentCycle < 1 ||
+            currentCycle > 31 ||
+            paymentDay < 1 ||
+            paymentDay > 31 ||
+            planPrice <= 0
+        ) {
+            result.className = "proration-result error";
+            result.textContent =
+                "Completa todos los campos con valores válidos.";
+            return;
+        }
+
+        // Determine billing zone using current cycle
+        let billingZone = null;
+
+        for (const [zone, cycles] of Object.entries(CYCLE_ZONES)) {
+            if (cycles.includes(currentCycle)) {
+                billingZone = zone;
+                break;
+            }
+        }
+
+        if (!billingZone) {
+            result.className = "proration-result error";
+            result.textContent =
+                "El ciclo actual no tiene una zona de facturación asignada en el Excel.";
+            return;
+        }
+
+        // Get recommended cycle based on payment day
+        const recommendedCycle =
+            CYCLE_EQUIVALENCES[billingZone][paymentDay - 1];
+
+        if (!recommendedCycle) {
+            result.className = "proration-result error";
+            result.textContent =
+                "No se encontró una equivalencia para los datos ingresados.";
+            return;
+        }
+
+        // Difference between recommended and current cycle
+        const difference = recommendedCycle - currentCycle;
+
+        // Excel formula: Plan price / 30 * difference
+        const proration = (planPrice / 30) * difference;
+
+        // Excel formula: Plan price + proration
+        const estimatedInvoice = planPrice + proration;
+
+        // Payment window: recommended cycle + 13 to +15
+        // The Excel uses a 30-day cycle for this calculation.
+        const paymentStart = ((recommendedCycle + 13 - 1) % 30) + 1;
+        const paymentEnd = ((recommendedCycle + 15 - 1) % 30) + 1;
+
+        // Display results
+        result.className = "proration-result success";
+        result.replaceChildren();
+
+        const details = [
+            ["Zona de facturación", billingZone],
+            ["Ciclo actual", currentCycle],
+            ["Nuevo ciclo recomendado",
+                recommendedCycle === currentCycle
+                    ? `Conservar ciclo ${recommendedCycle}`
+                    : recommendedCycle
+            ],
+            ["Nueva fecha límite de pago",
+                `Del ${paymentStart} al ${paymentEnd} de cada mes`
+            ],
+            ["Diferencia de ciclos", `${difference} días`],
+            ["Valor CFM", formatMoney(planPrice)],
+            ["Prorrateo", formatMoney(proration)],
+            ["Valor factura aproximado", formatMoney(estimatedInvoice)]
+        ];
+
+        details.forEach(([label, value]) => {
+            const line = document.createElement("div");
+            line.className = "proration-line";
+
+            const name = document.createElement("span");
+            name.textContent = label;
+
+            const amount = document.createElement("strong");
+            amount.textContent = value;
+
+            line.append(name, amount);
+            result.appendChild(line);
+        });
+
+        if (proration < 0) {
+            const note = document.createElement("div");
+            note.className = "proration-line";
+
+            const label = document.createElement("span");
+            label.textContent = "Resultado";
+
+            const value = document.createElement("strong");
+            value.textContent = "¡Saldo a favor!";
+
+            note.append(label, value);
+            result.appendChild(note);
+        }
+    }
+
+    document.getElementById("calculateCycleChange")
+        .addEventListener("click", calculateCycleChange);
+
 
     // =========================================
     // STATUS

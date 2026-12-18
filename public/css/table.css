@@ -934,3 +934,113 @@
     background-color: #E9E2D5 !important;
     color: #344B58 !important;
 }
+
+
+/* ========================================
+   SATURN - TABLE HEIGHT CONTROL
+======================================== */
+
+/* Página completa */
+.table-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    max-height: 100%;
+    overflow: hidden;
+}
+
+/* Encabezado */
+.table-page .page-heading {
+    flex-shrink: 0;
+}
+
+/* Tarjetas estadísticas */
+.table-page .stats-grid {
+    flex-shrink: 0;
+}
+
+/* Contenedor principal de la tabla */
+.table-page .table-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Barra de búsqueda y filtros */
+.table-page .table-toolbar {
+    flex-shrink: 0;
+}
+
+/* Área desplazable */
+.table-page .table-responsive {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 500px;
+    overflow-y: auto !important;
+    overflow-x: auto !important;
+}
+
+/* Mantener encabezados visibles */
+.table-page .cases-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+/* Evitar que las filas se compriman */
+.table-page .cases-table {
+    margin-bottom: 0;
+}
+
+/* Pie de tabla */
+.table-page .table-footer {
+    flex-shrink: 0;
+}
+
+/* Scroll personalizado */
+.table-page .table-responsive::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.table-page .table-responsive::-webkit-scrollbar-track {
+    background: var(--bg-main);
+}
+
+.table-page .table-responsive::-webkit-scrollbar-thumb {
+    background: var(--bg-secondary);
+    border-radius: 10px;
+}
+
+.table-page .table-responsive::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-color);
+}
+
+/* Individual delete button */
+
+.action-delete {
+    background: rgba(239, 83, 80, 0.12);
+    color: #ef5350;
+    border: 1px solid rgba(239, 83, 80, 0.25);
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.action-delete:hover {
+    background: #ef5350;
+    color: #ffffff;
+    border-color: #ef5350;
+    transform: translateY(-2px);
+}
+
+.action-delete i {
+    font-size: 15px;
+}
